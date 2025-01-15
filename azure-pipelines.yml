@@ -1,5 +1,5 @@
 variables:
-- group: 'VercelConfig'
+- group: VercelConfig
 
 trigger:
 - master  # Trigger pipeline on changes to the 'master' branch
