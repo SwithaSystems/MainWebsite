@@ -24,3 +24,6 @@ steps:
     npm install -g vercel
     vercel --prod --token $(VERCEL_TOKEN)
   displayName: 'Deploy to Vercel'
+
+  variables:
+- group: VercelConfig
