@@ -1,29 +1,19 @@
+variables:
+- group: 'VercelConfig'
+
 trigger:
-- main  # Trigger the pipeline on changes to the 'main' branch
+- master  # Trigger pipeline on changes to the 'master' branch
 
 pool:
   vmImage: 'ubuntu-latest'
 
 steps:
+# 1. Checkout the repository
 - task: Checkout@1
   displayName: 'Checkout Code'
 
-- task: UseNode@1
-  inputs:
-    version: '16.x'
-
-- script: |
-    npm install
-  displayName: 'Install Dependencies'
-
-- script: |
-    npm run build
-  displayName: 'Build Project'
-
+# 2. Deploy to Vercel
 - script: |
     npm install -g vercel
     vercel --prod --token $(VERCEL_TOKEN)
   displayName: 'Deploy to Vercel'
-
-  variables:
-- group: VercelConfig
