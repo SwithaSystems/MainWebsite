@@ -1,0 +1,26 @@
+trigger:
+- main  # Trigger the pipeline on changes to the 'main' branch
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+- task: Checkout@1
+  displayName: 'Checkout Code'
+
+- task: UseNode@1
+  inputs:
+    version: '16.x'
+
+- script: |
+    npm install
+  displayName: 'Install Dependencies'
+
+- script: |
+    npm run build
+  displayName: 'Build Project'
+
+- script: |
+    npm install -g vercel
+    vercel --prod --token $(VERCEL_TOKEN)
+  displayName: 'Deploy to Vercel'
