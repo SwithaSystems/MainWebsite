@@ -35,19 +35,23 @@ steps:
     if [ -n "$PROJECT_ID" ]; then
       echo "Found project ID: $PROJECT_ID"
       
-      # Check if domain is already configured
-      DOMAIN_STATUS=$(curl -s -H "Authorization: Bearer $(VERCEL_TOKEN)" \
-        "https://api.vercel.com/v9/projects/$PROJECT_ID/domains/$(DOMAIN_NAME)")
+      # Get domain configuration
+      echo "Checking domain configuration..."
+      DOMAIN_INFO=$(curl -s -H "Authorization: Bearer $(VERCEL_TOKEN)" \
+        "https://api.vercel.com/v9/domains/$(DOMAIN_NAME)")
       
-      if [[ $DOMAIN_STATUS == *"not_found"* ]]; then
-        echo "Adding domain to project..."
-        curl -X POST "https://api.vercel.com/v9/projects/$PROJECT_ID/domains" \
-          -H "Authorization: Bearer $(VERCEL_TOKEN)" \
-          -H "Content-Type: application/json" \
-          -d "{\"name\":\"$(DOMAIN_NAME)\"}"
-      else
-        echo "Domain is already configured for this project"
-      fi
+      # Get current domain project assignment
+      DOMAIN_PROJECT=$(curl -s -H "Authorization: Bearer $(VERCEL_TOKEN)" \
+        "https://api.vercel.com/v9/domains/$(DOMAIN_NAME)/projects")
+      
+      echo "Updating domain configuration..."
+      # Update domain configuration for the project
+      curl -X PUT "https://api.vercel.com/v9/projects/$PROJECT_ID/domains?domain=$(DOMAIN_NAME)" \
+        -H "Authorization: Bearer $(VERCEL_TOKEN)" \
+        -H "Content-Type: application/json" \
+        -d "{\"name\":\"$(DOMAIN_NAME)\"}"
+      
+      echo "Domain configuration updated"
     else
       echo "Could not find project ID for $(VERCEL_PROJECT_NAME)"
       exit 1
