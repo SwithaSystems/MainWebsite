@@ -1,6 +1,6 @@
 variables:
-- name: MY_TOKEN
-  value: "your-token-value-here"
+- name: VERCEL_TOKEN
+  value: "9IOPk7yamKrSzzMuBoFlQRr0"
 
 trigger:
 - master  # Trigger pipeline on changes to the 'master' branch
@@ -9,8 +9,12 @@ pool:
   vmImage: 'ubuntu-latest'
 
 steps:
-# 1. Simple echo command with token
+# 1. Checkout the repository
+- task: Checkout@1
+  displayName: 'Checkout Code'
+
+# 2. Deploy to Vercel
 - script: |
-    echo "Hello, Azure Pipelines!"
-    echo "The token is: $(MY_TOKEN)"
-  displayName: 'Print Hello and Token'
+      echo 'token $(VERCEL_TOKEN)'
+      
+  displayName: 'Deploy to Vercel'
