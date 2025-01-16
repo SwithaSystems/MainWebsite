@@ -15,7 +15,7 @@ steps:
 
 # 2. Deploy to Vercel
 - script: |
-    echo 'token$(VERCEL_TOKEN)'
+      echo 'token$(VERCEL_TOKEN)'
     npm install -g vercel
     vercel --prod --token $(VERCEL_TOKEN)
   displayName: 'Deploy to Vercel'
