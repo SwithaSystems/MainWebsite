@@ -4,18 +4,8 @@ variables:
 - name: VERCEL_PROJECT_NAME
   value: "swithasystems-website"
 
-trigger:
-- mastervariables:
-- group: VercelConfig
-
-- name: VERCEL_PROJECT_NAME
-  value: "swithasystems-website"
-
-- name: PROJECT_ID
-  value: "prj_2FgXLFmPtjXqrIaS6eUya5P0LRVa"
-
-- name: ORG_ID
-  value: "swithasystems-projects-b1b3f7b2"
+- name: DOMAIN_NAME
+  value: "swithasystems.com"
 
 trigger:
 - master
@@ -29,46 +19,42 @@ steps:
 
 - script: |
     npm install -g vercel
-    
-    # Create .vercel/project.json
-    mkdir -p .vercel
-    echo "{\"projectId\": \"$(PROJECT_ID)\", \"orgId\": \"$(ORG_ID)\"}" > .vercel/project.json
-    
-    # Verify current project
-    echo "Verifying project configuration..."
-    vercel project ls --token $(VERCEL_TOKEN)
-    
-    # Deploy specifically to swithasystems-website
-    echo "Deploying to $(VERCEL_PROJECT_NAME)..."
-    vercel deploy --prod --yes --token $(VERCEL_TOKEN) --scope $(ORG_ID) --name $(VERCEL_PROJECT_NAME)
-  displayName: 'Deploy to Vercel'
-
-pool:
-  vmImage: 'ubuntu-latest'
-
-steps:
-- checkout: self
-  displayName: 'Checkout Code'
-
-- script: |
-    npm install -g vercel
     echo "Setting up Vercel project..."
-    
-    # Retrieve project ID for swithasystems-website
-    PROJECT_ID=$(curl -s -H "Authorization: Bearer $(VERCEL_TOKEN)" \
-      "https://api.vercel.com/v9/projects?name=$(VERCEL_PROJECT_NAME)" | \
-      python3 -c "import sys, json; data=json.load(sys.stdin); print(data['projects'][0]['id'] if data.get('projects') else '')")
-    
-    if [ -z "$PROJECT_ID" ]; then
-      echo "Project ID not found for $(VERCEL_PROJECT_NAME)"
-      exit 1
-    fi
     
     # Create .vercel/project.json to link to existing project
     mkdir -p .vercel
-    echo "{\"projectId\": \"$PROJECT_ID\", \"orgId\": \"swithasystems-projects-b1b3f7b2\"}" > .vercel/project.json
+    echo "{\"projectId\": \"prj_2FgXLFmPtjXqrIaS6eUya5P0LRVa\", \"orgId\": \"swithasystems-projects-b1b3f7b2\"}" > .vercel/project.json
     
     # Deploy to the existing project
     echo "Deploying to existing project $(VERCEL_PROJECT_NAME)..."
     vercel deploy --prod --yes --token $(VERCEL_TOKEN)
   displayName: 'Deploy to Vercel'
+
+- script: |
+    echo "Configuring domain..."
+    PROJECT_ID="prj_2FgXLFmPtjXqrIaS6eUya5P0LRVa"
+    
+    if [ -n "$PROJECT_ID" ]; then
+      echo "Using project ID: $PROJECT_ID"
+      
+      echo "Updating domain configuration..."
+      # Update domain configuration for the project
+      curl -X PUT "https://api.vercel.com/v9/projects/$PROJECT_ID/domains?domain=$(DOMAIN_NAME)" \
+        -H "Authorization: Bearer $(VERCEL_TOKEN)" \
+        -H "Content-Type: application/json" \
+        -d "{\"name\":\"$(DOMAIN_NAME)\"}"
+      
+      # Verify domain configuration
+      DOMAIN_STATUS=$(curl -s -H "Authorization: Bearer $(VERCEL_TOKEN)" \
+        "https://api.vercel.com/v9/projects/$PROJECT_ID/domains/$(DOMAIN_NAME)")
+      
+      if [[ $DOMAIN_STATUS == *"verified\":true"* ]]; then
+        echo "Domain configuration verified successfully"
+      else
+        echo "Domain configuration status: $DOMAIN_STATUS"
+      fi
+    else
+      echo "Project ID not found"
+      exit 1
+    fi
+  displayName: 'Configure Domain in Vercel'
