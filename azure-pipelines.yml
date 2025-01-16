@@ -1,6 +1,5 @@
 variables:
-- name: VERCEL_TOKEN
-  value: "9IOPk7yamKrSzzMuBoFlQRr0"
+- group: VercelConfig
 
 trigger:
 - master  # Trigger pipeline on changes to the 'master' branch
@@ -9,8 +8,9 @@ pool:
   vmImage: 'ubuntu-latest'
 
 steps:
+
 # 2. Deploy to Vercel
 - script: |
-      echo 'token $(VERCEL_TOKEN)'
-      
+    npm install -g vercel
+    vercel --prod --token $(VERCEL_TOKEN)
   displayName: 'Deploy to Vercel'
