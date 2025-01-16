@@ -18,9 +18,19 @@ steps:
     npm install -g vercel
     echo "Setting up Vercel project..."
     
+    # Retrieve project ID for swithasystems-website
+    PROJECT_ID=$(curl -s -H "Authorization: Bearer $(VERCEL_TOKEN)" \
+      "https://api.vercel.com/v9/projects?name=$(VERCEL_PROJECT_NAME)" | \
+      python3 -c "import sys, json; data=json.load(sys.stdin); print(data['projects'][0]['id'] if data.get('projects') else '')")
+    
+    if [ -z "$PROJECT_ID" ]; then
+      echo "Project ID not found for $(VERCEL_PROJECT_NAME)"
+      exit 1
+    fi
+    
     # Create .vercel/project.json to link to existing project
     mkdir -p .vercel
-    echo "{\"projectId\": \"prj_2FgXLFmPtjXqrIaS6eUya5P0LRVa\", \"orgId\": \"swithasystems-projects-b1b3f7b2\"}" > .vercel/project.json
+    echo "{\"projectId\": \"$PROJECT_ID\", \"orgId\": \"swithasystems-projects-b1b3f7b2\"}" > .vercel/project.json
     
     # Deploy to the existing project
     echo "Deploying to existing project $(VERCEL_PROJECT_NAME)..."
