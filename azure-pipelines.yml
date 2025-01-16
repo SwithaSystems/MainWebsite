@@ -8,6 +8,8 @@ pool:
   vmImage: 'ubuntu-latest'
 
 steps:
+- checkout: self
+  displayName: 'Checkout Code'
 
 # 2. Deploy to Vercel
 - script: |
