@@ -15,6 +15,6 @@ steps:
 
 # 2. Deploy to Vercel
 - script: |
-      echo 'token $(VERCEL_TOKEN)'
+      echo "token"
       
   displayName: 'Deploy to Vercel'
