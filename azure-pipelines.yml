@@ -27,8 +27,15 @@ steps:
     echo "Project Name: $(VERCEL_PROJECT_NAME)"
     echo "Domain Name: $(DOMAIN_NAME)"
     echo "Token: $(VERCEL_TOKEN)"
-    curl -X POST "https://api.vercel.com/v9/projects/$(VERCEL_PROJECT_NAME)/domains" \
+  # First check if domain exists and get its configuration
+    echo "Checking domain configuration..."
+      DOMAIN_INFO=$(curl -s -H "Authorization: Bearer $(VERCEL_TOKEN)" \
+      "https://api.vercel.com/v9/domains/$(DOMAIN_NAME)")
+
+ # If domain exists, update its configuration for this project
+    echo "Updating domain configuration..."
+    curl -X PATCH "https://api.vercel.com/v9/projects/$(VERCEL_PROJECT_NAME)/domains" \
       -H "Authorization: Bearer $(VERCEL_TOKEN)" \
       -H "Content-Type: application/json" \
-      -d '{"name": "$(DOMAIN_NAME)"}'
-  displayName: 'Add Domain to Vercel'
+      -d "{\"name\": \"$(DOMAIN_NAME)\", \"redirect\": null, \"redirectStatusCode\": null}"
+  displayName: 'Configure Domain in Vercel'
