@@ -2,7 +2,7 @@ variables:
 - group: VercelConfig
 
 - name: VERCEL_PROJECT_NAME
-  value: "swithasytems-website"
+  value: "swithasystems-website"
 
 - name: DOMAIN_NAME
   value: "swithasystems.com"
