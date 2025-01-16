@@ -5,7 +5,43 @@ variables:
   value: "swithasystems-website"
 
 trigger:
+- mastervariables:
+- group: VercelConfig
+
+- name: VERCEL_PROJECT_NAME
+  value: "swithasystems-website"
+
+- name: PROJECT_ID
+  value: "prj_2FgXLFmPtjXqrIaS6eUya5P0LRVa"
+
+- name: ORG_ID
+  value: "swithasystems-projects-b1b3f7b2"
+
+trigger:
 - master
+
+pool:
+  vmImage: 'ubuntu-latest'
+
+steps:
+- checkout: self
+  displayName: 'Checkout Code'
+
+- script: |
+    npm install -g vercel
+    
+    # Create .vercel/project.json
+    mkdir -p .vercel
+    echo "{\"projectId\": \"$(PROJECT_ID)\", \"orgId\": \"$(ORG_ID)\"}" > .vercel/project.json
+    
+    # Verify current project
+    echo "Verifying project configuration..."
+    vercel project ls --token $(VERCEL_TOKEN)
+    
+    # Deploy specifically to swithasystems-website
+    echo "Deploying to $(VERCEL_PROJECT_NAME)..."
+    vercel deploy --prod --yes --token $(VERCEL_TOKEN) --scope $(ORG_ID) --name $(VERCEL_PROJECT_NAME)
+  displayName: 'Deploy to Vercel'
 
 pool:
   vmImage: 'ubuntu-latest'
