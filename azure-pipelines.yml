@@ -1,6 +1,12 @@
 variables:
 - group: VercelConfig
 
+- name: VERCEL_PROJECT_NAME
+  value: "swithasytems-website"
+
+- name: DOMAIN_NAME
+  value: "swithasystems.com"
+
 trigger:
 - master  # Trigger pipeline on changes to the 'master' branch
 
@@ -16,3 +22,10 @@ steps:
     npm install -g vercel
     vercel deploy --prod --yes --token $(VERCEL_TOKEN)
   displayName: 'Deploy to Vercel'
+
+- script: |
+    curl -X POST "https://api.vercel.com/v9/projects/$(VERCEL_PROJECT_NAME)/domains" \
+      -H "Authorization: Bearer $(VERCEL_TOKEN)" \
+      -H "Content-Type: application/json" \
+      -d '{"name": "$(DOMAIN_NAME)"}'
+  displayName: 'Add Domain to Vercel'
