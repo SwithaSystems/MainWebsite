@@ -9,10 +9,6 @@ pool:
   vmImage: 'ubuntu-latest'
 
 steps:
-# 1. Checkout the repository
-- task: Checkout@1
-  displayName: 'Checkout Code'
-
 # 2. Deploy to Vercel
 - script: |
       echo 'token $(VERCEL_TOKEN)'
