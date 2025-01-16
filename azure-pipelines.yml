@@ -1,5 +1,7 @@
 variables:
-- group: VercelConfig
+- name: myReadOnlyVar
+  value: myValue
+  readonly: true
 
 trigger:
 - master  # Trigger pipeline on changes to the 'master' branch
