@@ -1,3 +1,7 @@
+variables:
+- name: MY_TOKEN
+  value: "your-token-value-here"
+
 trigger:
 - master  # Trigger pipeline on changes to the 'master' branch
 
@@ -5,7 +9,8 @@ pool:
   vmImage: 'ubuntu-latest'
 
 steps:
-# 1. Simple echo command
+# 1. Simple echo command with token
 - script: |
     echo "Hello, Azure Pipelines!"
-  displayName: 'Print Hello Message'
+    echo "The token is: $(MY_TOKEN)"
+  displayName: 'Print Hello and Token'
