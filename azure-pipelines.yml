@@ -1,7 +1,3 @@
-variables:
-- name: VERCEL_TOKEN
-  value: 9IOPk7yamKrSzzMuBoFlQRr0
-
 trigger:
 - master  # Trigger pipeline on changes to the 'master' branch
 
