@@ -24,6 +24,9 @@ steps:
   displayName: 'Deploy to Vercel'
 
 - script: |
+    echo "Project Name: $(VERCEL_PROJECT_NAME)"
+    echo "Domain Name: $(DOMAIN_NAME)"
+    echo "Token: $(VERCEL_TOKEN)"
     curl -X POST "https://api.vercel.com/v9/projects/$(VERCEL_PROJECT_NAME)/domains" \
       -H "Authorization: Bearer $(VERCEL_TOKEN)" \
       -H "Content-Type: application/json" \
