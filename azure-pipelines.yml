@@ -19,32 +19,37 @@ steps:
 
 - script: |
     npm install -g vercel
+    echo "Logging into Vercel..."
     echo "Checking Vercel project existence..."
-    PROJECT_INFO=$(vercel project ls --token $(VERCEL_TOKEN) | grep $(VERCEL_PROJECT_NAME) || true)
-    if [ -z "$PROJECT_INFO" ]; then
-      echo "Project $(VERCEL_PROJECT_NAME) not found. Creating new project..."
-      vercel link --confirm --token $(VERCEL_TOKEN)
-    else
-      echo "Project $(VERCEL_PROJECT_NAME) exists. Proceeding with deployment..."
-    fi
+    vercel pull --yes --environment=production --token $(VERCEL_TOKEN)
     vercel deploy --prod --yes --token $(VERCEL_TOKEN)
-  displayName: 'Verify and Deploy to Vercel'
+  displayName: 'Deploy to Vercel'
 
 - script: |
-    echo "Checking domain configuration..."
-    DOMAIN_CHECK=$(vercel domains ls --token $(VERCEL_TOKEN) | grep $(DOMAIN_NAME) || true)
-    if [ -z "$DOMAIN_CHECK" ]; then
-      echo "Domain $(DOMAIN_NAME) not found. Adding domain..."
-      vercel domains add $(DOMAIN_NAME) --token $(VERCEL_TOKEN) || true
+    echo "Configuring domain..."
+    # Get project ID first
+    PROJECT_ID=$(curl -s -H "Authorization: Bearer $(VERCEL_TOKEN)" \
+      "https://api.vercel.com/v9/projects?name=$(VERCEL_PROJECT_NAME)" | \
+      python3 -c "import sys, json; data=json.load(sys.stdin); print(data['projects'][0]['id'] if data.get('projects') else '')")
+    
+    if [ -n "$PROJECT_ID" ]; then
+      echo "Found project ID: $PROJECT_ID"
+      
+      # Check if domain is already configured
+      DOMAIN_STATUS=$(curl -s -H "Authorization: Bearer $(VERCEL_TOKEN)" \
+        "https://api.vercel.com/v9/projects/$PROJECT_ID/domains/$(DOMAIN_NAME)")
+      
+      if [[ $DOMAIN_STATUS == *"not_found"* ]]; then
+        echo "Adding domain to project..."
+        curl -X POST "https://api.vercel.com/v9/projects/$PROJECT_ID/domains" \
+          -H "Authorization: Bearer $(VERCEL_TOKEN)" \
+          -H "Content-Type: application/json" \
+          -d "{\"name\":\"$(DOMAIN_NAME)\"}"
+      else
+        echo "Domain is already configured for this project"
+      fi
+    else
+      echo "Could not find project ID for $(VERCEL_PROJECT_NAME)"
+      exit 1
     fi
-    
-    echo "Configuring domain for project..."
-    vercel domains add $(DOMAIN_NAME) -y --token $(VERCEL_TOKEN)
-    
-    # Verify domain configuration using API
-    echo "Verifying domain configuration..."
-    curl -X PATCH "https://api.vercel.com/v9/projects/$(VERCEL_PROJECT_NAME)/domains" \
-      -H "Authorization: Bearer $(VERCEL_TOKEN)" \
-      -H "Content-Type: application/json" \
-      -d "{\"name\": \"$(DOMAIN_NAME)\", \"redirect\": null, \"redirectStatusCode\": null}"
-  displayName: 'Configure and Verify Domain in Vercel'
+  displayName: 'Configure Domain in Vercel'
