@@ -4,9 +4,6 @@ variables:
 - name: VERCEL_PROJECT_NAME
   value: "swithasystems-website"
 
-- name: DOMAIN_NAME
-  value: "swithasystems.com"
-
 trigger:
 - master
 
@@ -19,41 +16,13 @@ steps:
 
 - script: |
     npm install -g vercel
-    echo "Logging into Vercel..."
-    echo "Checking Vercel project existence..."
-    vercel pull --yes --environment=production --token $(VERCEL_TOKEN)
+    echo "Setting up Vercel project..."
+    
+    # Create .vercel/project.json to link to existing project
+    mkdir -p .vercel
+    echo "{\"projectId\": \"prj_2FgXLFmPtjXqrIaS6eUya5P0LRVa\", \"orgId\": \"swithasystems-projects-b1b3f7b2\"}" > .vercel/project.json
+    
+    # Deploy to the existing project
+    echo "Deploying to existing project $(VERCEL_PROJECT_NAME)..."
     vercel deploy --prod --yes --token $(VERCEL_TOKEN)
   displayName: 'Deploy to Vercel'
-
-- script: |
-    echo "Configuring domain..."
-    # Get project ID first
-    PROJECT_ID=$(curl -s -H "Authorization: Bearer $(VERCEL_TOKEN)" \
-      "https://api.vercel.com/v9/projects?name=$(VERCEL_PROJECT_NAME)" | \
-      python3 -c "import sys, json; data=json.load(sys.stdin); print(data['projects'][0]['id'] if data.get('projects') else '')")
-    
-    if [ -n "$PROJECT_ID" ]; then
-      echo "Found project ID: $PROJECT_ID"
-      
-      # Get domain configuration
-      echo "Checking domain configuration..."
-      DOMAIN_INFO=$(curl -s -H "Authorization: Bearer $(VERCEL_TOKEN)" \
-        "https://api.vercel.com/v9/domains/$(DOMAIN_NAME)")
-      
-      # Get current domain project assignment
-      DOMAIN_PROJECT=$(curl -s -H "Authorization: Bearer $(VERCEL_TOKEN)" \
-        "https://api.vercel.com/v9/domains/$(DOMAIN_NAME)/projects")
-      
-      echo "Updating domain configuration..."
-      # Update domain configuration for the project
-      curl -X PUT "https://api.vercel.com/v9/projects/$PROJECT_ID/domains?domain=$(DOMAIN_NAME)" \
-        -H "Authorization: Bearer $(VERCEL_TOKEN)" \
-        -H "Content-Type: application/json" \
-        -d "{\"name\":\"$(DOMAIN_NAME)\"}"
-      
-      echo "Domain configuration updated"
-    else
-      echo "Could not find project ID for $(VERCEL_PROJECT_NAME)"
-      exit 1
-    fi
-  displayName: 'Configure Domain in Vercel'
