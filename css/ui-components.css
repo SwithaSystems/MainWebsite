@@ -1,0 +1,65 @@
+:root {
+  --cursor-accent: #b88d2f;
+}
+
+@media (pointer: fine) {
+  html,
+  body,
+  a,
+  button,
+  [role="button"],
+  input,
+  textarea,
+  select,
+  .nav-link,
+  .nav-cta {
+    cursor: none;
+  }
+
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2000;
+    pointer-events: none;
+  }
+
+  .cursor-dot {
+    width: 8px;
+    height: 8px;
+    background: var(--cursor-accent);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    box-shadow: 0 0 16px rgba(184, 141, 47, 0.32);
+  }
+
+  .cursor-ring {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 34px;
+    height: 34px;
+    border: 1px solid rgba(184, 141, 47, 0.68);
+    border-radius: 50%;
+    transform: translate(-50%, -50%);
+    background: rgba(184, 141, 47, 0.06);
+    transition: width 0.22s ease, height 0.22s ease, border-color 0.22s ease, background 0.22s ease;
+  }
+
+  .cursor.is-active .cursor-ring {
+    width: 46px;
+    height: 46px;
+    border-color: rgba(184, 141, 47, 0.92);
+    background: rgba(184, 141, 47, 0.1);
+  }
+}
+
+@media (pointer: coarse), (max-width: 767px) {
+  body {
+    cursor: auto;
+  }
+
+  .cursor {
+    display: none;
+  }
+}
