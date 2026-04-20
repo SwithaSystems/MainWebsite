@@ -1545,3 +1545,266 @@ a {
     grid-row: auto;
   }
 }
+
+/* Theme sync overrides: match index dark palette for intro sections */
+.about-page,
+.services-page,
+.portfolio-page {
+  background: #020617;
+  color: #e5e7eb;
+}
+
+.about-page main,
+.services-page main,
+.portfolio-page main {
+  background: #0f172a;
+}
+
+.about-page .page-hero,
+.services-page .page-hero,
+.portfolio-page .page-hero {
+  background:
+    radial-gradient(circle at 14% 12%, rgba(96, 165, 250, 0.2), transparent 36%),
+    radial-gradient(circle at 90% 20%, rgba(37, 99, 235, 0.16), transparent 35%),
+    linear-gradient(180deg, #0b1f3a 0%, #020617 100%);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+.about-page .page-hero-main,
+.services-page .page-hero-main,
+.portfolio-page .page-hero-main {
+  background: linear-gradient(150deg, rgba(15, 23, 42, 0.82), rgba(30, 41, 59, 0.56));
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 18px 44px rgba(2, 6, 23, 0.5);
+}
+
+.about-page .page-hero-aside,
+.services-page .page-hero-aside,
+.portfolio-page .page-hero-aside {
+  background: linear-gradient(150deg, rgba(15, 23, 42, 0.82), rgba(30, 41, 59, 0.56));
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 18px 44px rgba(2, 6, 23, 0.5);
+}
+
+.about-page .page-title,
+.services-page .page-title,
+.portfolio-page .page-title,
+.about-page .section-title,
+.services-page .section-title,
+.portfolio-page .section-title {
+  color: #e5e7eb;
+}
+
+.about-page .page-title em,
+.services-page .page-title em,
+.portfolio-page .page-title em,
+.about-page .section-title em,
+.services-page .section-title em,
+.portfolio-page .section-title em {
+  color: #60a5fa;
+}
+
+.about-page .page-copy,
+.services-page .page-copy,
+.portfolio-page .page-copy,
+.about-page .section-copy,
+.services-page .section-copy,
+.portfolio-page .section-copy,
+.about-page .page-hero-aside h2,
+.services-page .page-hero-aside h2,
+.portfolio-page .page-hero-aside h2 {
+  color: #cbd5f5;
+}
+
+.about-page .about-chip-list li span,
+.services-page .service-chip-list li span,
+.portfolio-page .sector-chip-list li span {
+  background: rgba(59, 130, 246, 0.14);
+  color: #dbeafe;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+}
+
+.about-page .about-chip-list li span::before,
+.services-page .service-chip-list li span::before {
+  background: linear-gradient(145deg, #60a5fa, #2563eb);
+  box-shadow: 0 0 0 4px rgba(37, 99, 235, 0.22);
+}
+
+.about-page .about-position,
+.about-page .about-workflow,
+.services-page .service-showcase,
+.services-page .delivery-showcase,
+.portfolio-page .case-showcase,
+.about-page .page-section,
+.services-page .page-section,
+.portfolio-page .page-section {
+  background: #0f172a;
+  border-top-color: rgba(148, 163, 184, 0.2);
+}
+
+.about-page .section-head .section-kicker,
+.services-page .section-head .section-kicker,
+.portfolio-page .section-head .section-kicker {
+  color: #60a5fa;
+}
+
+.about-page .pillar-item,
+.about-page .work-lane,
+.services-page .service-track,
+.services-page .impl-stage,
+.portfolio-page .case-card,
+.portfolio-page .case-detail {
+  background: linear-gradient(150deg, rgba(15, 23, 42, 0.82), rgba(30, 41, 59, 0.56));
+  border: 1px solid rgba(148, 163, 184, 0.24);
+  box-shadow: 0 18px 44px rgba(2, 6, 23, 0.5);
+}
+
+.about-page .pillar-item h3,
+.about-page .work-lane h3,
+.services-page .track-main h3,
+.services-page .impl-stage h3,
+.portfolio-page .case-copy h3 {
+  color: #e5e7eb;
+}
+
+.about-page .pillar-item p,
+.about-page .work-lane p,
+.services-page .track-main p,
+.services-page .impl-stage p,
+.portfolio-page .case-copy p,
+.portfolio-page .case-description,
+.portfolio-page .case-teaser {
+  color: #cbd5f5;
+}
+
+.about-page .pillar-index,
+.about-page .lane-node,
+.services-page .track-index,
+.services-page .impl-orb,
+.portfolio-page .case-mark {
+  background: rgba(59, 130, 246, 0.14);
+  color: #dbeafe;
+  box-shadow: inset 0 0 0 1px rgba(96, 165, 250, 0.35);
+}
+
+.portfolio-page .case-category {
+  background: rgba(59, 130, 246, 0.14);
+  color: #dbeafe;
+  border: 1px solid rgba(96, 165, 250, 0.35);
+}
+
+.portfolio-page .case-highlights li {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(96, 165, 250, 0.35);
+  color: #cbd5f5;
+}
+
+.portfolio-page .case-toggle {
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  color: #bfdbfe;
+}
+
+.portfolio-page .case-toggle:hover {
+  background: rgba(15, 23, 42, 1);
+  border-color: rgba(147, 197, 253, 0.78);
+}
+
+.about-page .section-rule,
+.services-page .section-rule,
+.portfolio-page .section-rule {
+  background: #0f172a;
+}
+
+.about-page .section-rule span,
+.services-page .section-rule span,
+.portfolio-page .section-rule span {
+  background: rgba(148, 163, 184, 0.28);
+}
+
+.about-page .section-rule i,
+.services-page .section-rule i,
+.portfolio-page .section-rule i {
+  background: rgba(96, 165, 250, 0.72);
+}
+
+.about-page .site-footer,
+.services-page .site-footer,
+.portfolio-page .site-footer,
+.about-page .footer-bottom,
+.services-page .footer-bottom,
+.portfolio-page .footer-bottom {
+  background: #020617;
+  border-top: 1px solid rgba(148, 163, 184, 0.28);
+}
+
+.about-page .footer-brand p,
+.services-page .footer-brand p,
+.portfolio-page .footer-brand p,
+.about-page .footer-col a,
+.services-page .footer-col a,
+.portfolio-page .footer-col a,
+.about-page .footer-col span,
+.services-page .footer-col span,
+.portfolio-page .footer-col span,
+.about-page .footer-bottom p,
+.services-page .footer-bottom p,
+.portfolio-page .footer-bottom p,
+.about-page .footer-bottom-links span,
+.services-page .footer-bottom-links span,
+.portfolio-page .footer-bottom-links span {
+  color: #cbd5f5;
+}
+
+.about-page .site-header,
+.services-page .site-header,
+.portfolio-page .site-header {
+  background: rgba(2, 6, 23, 0.72);
+  border-bottom: 1px solid rgba(148, 163, 184, 0.28);
+  backdrop-filter: blur(16px);
+}
+
+.about-page .nav-links .nav-link,
+.services-page .nav-links .nav-link,
+.portfolio-page .nav-links .nav-link {
+  color: #cbd5f5;
+}
+
+.about-page .nav-links .nav-link:hover,
+.services-page .nav-links .nav-link:hover,
+.portfolio-page .nav-links .nav-link:hover,
+.about-page .nav-links .nav-link.active,
+.services-page .nav-links .nav-link.active,
+.portfolio-page .nav-links .nav-link.active {
+  color: #60a5fa;
+}
+
+.about-page .nav-cta,
+.services-page .nav-cta,
+.portfolio-page .nav-cta {
+  background: linear-gradient(135deg, #3b82f6, #2563eb);
+  border: 1px solid rgba(96, 165, 250, 0.68);
+  box-shadow: 0 14px 28px rgba(30, 64, 175, 0.36);
+  color: #eff6ff;
+}
+
+.about-page .nav-toggle,
+.services-page .nav-toggle,
+.portfolio-page .nav-toggle {
+  border-color: rgba(148, 163, 184, 0.36);
+}
+
+.about-page .navbar-toggler-icon,
+.services-page .navbar-toggler-icon,
+.portfolio-page .navbar-toggler-icon {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 30 30'%3E%3Cpath stroke='rgba(229,231,235,0.84)' stroke-linecap='round' stroke-miterlimit='10' stroke-width='2' d='M4 7h22M4 15h22M4 23h22'/%3E%3C/svg%3E");
+}
+
+@media (max-width: 991px) {
+  .about-page .navbar-collapse,
+  .services-page .navbar-collapse,
+  .portfolio-page .navbar-collapse {
+    background: rgba(2, 6, 23, 0.98);
+    border: 1px solid rgba(148, 163, 184, 0.28);
+  }
+}
