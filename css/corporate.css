@@ -61,10 +61,20 @@ a {
 }
 
 .brand {
+  display: inline-flex;
+  align-items: center;
+  line-height: 1;
   font-weight: 800;
   font-size: 1.05rem;
   letter-spacing: -0.02em;
   color: var(--text-primary);
+}
+
+.brand img {
+  display: block;
+  height: 100%;
+  width: auto;
+  max-width: none;
 }
 
 .brand span {
@@ -617,8 +627,22 @@ a {
 }
 
 .footer-brand .brand {
-  display: inline-block;
+  display: inline-flex;
+  align-items: center;
   margin-bottom: 12px;
+}
+
+.footer-brand .brand img {
+  height: 100%;
+  width: auto;
+}
+
+.site-header .brand {
+  height: clamp(44px, 4vw, 54px);
+}
+
+.site-footer .footer-brand .brand {
+  height: clamp(46px, 4.3vw, 58px);
 }
 
 .footer-brand p {
