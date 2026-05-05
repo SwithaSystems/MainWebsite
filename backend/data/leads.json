@@ -1,1 +1,47 @@
-[]
+[
+  {
+    "name": "priya",
+    "email": "priyabolagani@gmail.com",
+    "phone": "9876054321",
+    "sector": "E-commerce",
+    "source": "website-chat-widget",
+    "createdAt": "2026-05-05T09:06:55.306Z",
+    "querySummary": "Improve existing system"
+  },
+  {
+    "name": "priya",
+    "email": "priyabolagani@gmail.com",
+    "phone": "9876543210",
+    "sector": "Healthcare",
+    "source": "website-chat-widget",
+    "createdAt": "2026-05-05T09:28:39.571Z",
+    "querySummary": "Improve existing system"
+  },
+  {
+    "name": "priya",
+    "email": "priya@gmail.com",
+    "phone": "9807654321",
+    "sector": "Finance / Banking",
+    "source": "website-chat-widget",
+    "createdAt": "2026-05-05T13:21:13.707Z",
+    "querySummary": "Build new product"
+  },
+  {
+    "name": "priya",
+    "email": "priya@gmail.com",
+    "phone": "9876543021",
+    "sector": "Healthcare",
+    "source": "website-chat-widget",
+    "createdAt": "2026-05-05T13:47:58.676Z",
+    "querySummary": "Improve existing system"
+  },
+  {
+    "name": "priya",
+    "email": "priyabolagani@gmail.com",
+    "phone": "98867654321",
+    "sector": "Healthcare",
+    "source": "website-chat-widget",
+    "createdAt": "2026-05-05T13:57:55.578Z",
+    "querySummary": "Improve existing system"
+  }
+]
