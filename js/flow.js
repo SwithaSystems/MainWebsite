@@ -8,6 +8,10 @@ class ChatFlow {
     this.inactivityMs = 45000;
     this.inactivityTimer = null;
     this.pendingLeadField = null;
+    this.sessionId = this.createSessionId();
+    this.apiBase = this.getApiBase();
+    this.transcript = [];
+    this.transcriptSent = false;
     this.state = this.getInitialState();
 
     this.ui = new ChatUI({
@@ -18,6 +22,25 @@ class ChatFlow {
     });
 
     this.ui.setInputEnabled(false);
+    this.restoreAndFlushPreviousSession();
+    this.bindUnloadHandlers();
+  }
+
+  createSessionId() {
+    return `chat_${Date.now()}_${Math.random().toString(36).slice(2, 8)}`;
+  }
+
+  getApiBase() {
+    if (window.CHAT_API_BASE) return String(window.CHAT_API_BASE).replace(/\/$/, "");
+    const { protocol, hostname, port } = window.location;
+    if (port === "5500") {
+      return `${protocol}//${hostname}:3000`;
+    }
+    return "";
+  }
+
+  apiUrl(pathname) {
+    return `${this.apiBase}${pathname}`;
   }
 
   getInitialState() {
@@ -54,8 +77,10 @@ class ChatFlow {
     this.ui.setHint("Choose one of the options to begin.");
     this.ui.setStep(1, this.totalSteps);
 
+    this.recordEvent("system", "conversation_started", "Conversation started");
     await this.botSpeak("Hi 👋 Welcome to our team. How can I help you today?");
     this.ui.renderQuickReplies(["Explore services", "Build a product", "AI solutions", "Just browsing"]);
+    this.recordEvent("system", "quick_replies_rendered", "Explore services, Build a product, AI solutions, Just browsing");
     this.bumpInactivityTimer();
   }
 
@@ -63,6 +88,7 @@ class ChatFlow {
     this.bumpInactivityTimer();
     this.ui.clearQuickReplies();
     this.ui.addMessage(reply, "user");
+    this.recordEvent("user", "quick_reply", reply);
     this.ui.setError("");
 
     if (reply === "Restart chat") {
@@ -89,6 +115,7 @@ class ChatFlow {
   async handleTextInput(text) {
     this.bumpInactivityTimer();
     this.ui.addMessage(text, "user");
+    this.recordEvent("user", "message", text);
     this.ui.setError("");
 
     const lower = text.toLowerCase();
@@ -149,6 +176,7 @@ class ChatFlow {
 
     await this.botSpeak("Great — which sector are you from?");
     this.ui.renderQuickReplies(["Finance / Banking", "Healthcare", "E-commerce", "Education", "Other"]);
+    this.recordEvent("system", "quick_replies_rendered", "Finance / Banking, Healthcare, E-commerce, Education, Other");
   }
 
   async handleSectorSelection(sector) {
@@ -177,6 +205,7 @@ class ChatFlow {
 
     await this.botSpeak("What are you looking to do?");
     this.ui.renderQuickReplies(["Build new product", "Improve existing system", "Add AI features"]);
+    this.recordEvent("system", "quick_replies_rendered", "Build new product, Improve existing system, Add AI features");
   }
 
   async handleServiceObjective(objective) {
@@ -247,7 +276,7 @@ class ChatFlow {
     };
 
     try {
-      const res = await fetch("/api/lead", {
+      const res = await fetch(this.apiUrl("/api/lead"), {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload)
@@ -263,6 +292,7 @@ class ChatFlow {
       `Reach us directly at <a href="mailto:${CONTACT_CONFIG.email}">${CONTACT_CONFIG.email}</a> or <a href="tel:${CONTACT_CONFIG.phoneLink}">${CONTACT_CONFIG.phoneDisplay}</a>.`
     );
     this.ui.renderQuickReplies(["Restart chat"]);
+    this.recordEvent("system", "quick_replies_rendered", "Restart chat");
   }
 
   offerCurrentStepActions() {
@@ -281,10 +311,14 @@ class ChatFlow {
     }
   }
 
-  restart() {
+  async restart() {
+    await this.flushCurrentTranscript("restart_button");
     this.clearInactivityTimer();
     this.state = this.getInitialState();
     this.pendingLeadField = null;
+    this.sessionId = this.createSessionId();
+    this.transcript = [];
+    this.transcriptSent = false;
     this.startConversation();
   }
 
@@ -308,6 +342,107 @@ class ChatFlow {
     await new Promise((resolve) => setTimeout(resolve, 550));
     this.ui.hideTyping();
     this.ui.addMessage(message, "bot");
+    this.recordEvent("bot", "message", message);
+  }
+
+  recordEvent(role, type, content) {
+    this.transcript.push({
+      at: new Date().toISOString(),
+      role,
+      type,
+      content
+    });
+    this.persistTranscriptSnapshot();
+  }
+
+  buildTranscriptPayload(reason) {
+    return {
+      sessionId: this.sessionId,
+      reason,
+      sentAt: new Date().toISOString(),
+      source: "website-chat-widget",
+      lead: { ...this.state.lead },
+      sector: this.state.sector || "Not selected",
+      querySummary: this.state.querySummary || "",
+      currentStep: this.state.currentStep,
+      transcript: [...this.transcript]
+    };
+  }
+
+  persistTranscriptSnapshot() {
+    try {
+      const payload = this.buildTranscriptPayload("snapshot");
+      localStorage.setItem("switha_chat_active_session", JSON.stringify(payload));
+    } catch (_error) {
+      // Ignore localStorage failures.
+    }
+  }
+
+  async sendTranscript(payload) {
+    const res = await fetch(this.apiUrl("/api/chat-transcript"), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) {
+      throw new Error("Transcript API response was not successful");
+    }
+  }
+
+  async flushCurrentTranscript(reason) {
+    if (this.transcriptSent || !this.transcript.length) return;
+
+    const payload = this.buildTranscriptPayload(reason);
+    this.recordEvent("system", "conversation_flushed", `Reason: ${reason}`);
+    const finalPayload = this.buildTranscriptPayload(reason);
+
+    try {
+      await this.sendTranscript(finalPayload);
+      this.transcriptSent = true;
+      localStorage.removeItem("switha_chat_active_session");
+      localStorage.removeItem("switha_chat_pending_session");
+    } catch (_error) {
+      try {
+        localStorage.setItem("switha_chat_pending_session", JSON.stringify(finalPayload));
+      } catch (_innerError) {
+        // Ignore localStorage failures.
+      }
+    }
+  }
+
+  restoreAndFlushPreviousSession() {
+    const pendingRaw = localStorage.getItem("switha_chat_pending_session");
+    const activeRaw = localStorage.getItem("switha_chat_active_session");
+    const raw = pendingRaw || activeRaw;
+    if (!raw) return;
+
+    try {
+      const payload = JSON.parse(raw);
+      payload.reason = payload.reason || "restored_after_refresh_or_new_chat";
+      this.sendTranscript(payload)
+        .then(() => {
+          localStorage.removeItem("switha_chat_pending_session");
+          localStorage.removeItem("switha_chat_active_session");
+        })
+        .catch(() => {
+          localStorage.setItem("switha_chat_pending_session", JSON.stringify(payload));
+        });
+    } catch (_error) {
+      localStorage.removeItem("switha_chat_pending_session");
+      localStorage.removeItem("switha_chat_active_session");
+    }
+  }
+
+  bindUnloadHandlers() {
+    window.addEventListener("beforeunload", () => {
+      if (!this.transcript.length || this.transcriptSent) return;
+      const payload = this.buildTranscriptPayload("browser_refresh_or_close");
+      try {
+        localStorage.setItem("switha_chat_pending_session", JSON.stringify(payload));
+      } catch (_error) {
+        // Ignore localStorage failures.
+      }
+    });
   }
 }
 

@@ -18,23 +18,77 @@
 }
 
 .chatbot-toggle {
+  position: relative;
   width: 64px;
   height: 64px;
   border: 0;
   border-radius: 999px;
   background: linear-gradient(140deg, var(--chat-primary), #3392ff);
   color: #fff;
-  box-shadow: var(--chat-shadow);
+  box-shadow: 0 0 0 8px rgba(11, 99, 246, 0.2), 0 18px 44px rgba(15, 41, 88, 0.34);
   cursor: pointer;
   display: grid;
   place-items: center;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  animation: chatButtonGlow 1.8s ease-in-out infinite;
+}
+
+.chatbot-toggle::before {
+  content: "";
+  position: absolute;
+  inset: -12px;
+  border-radius: 999px;
+  border: 3px solid rgba(11, 99, 246, 0.65);
+  animation: chatRingPulse 1.6s ease-out infinite;
+}
+
+.chatbot-toggle::after {
+  content: "";
+  position: absolute;
+  inset: -20px;
+  border-radius: 999px;
+  border: 2px solid rgba(51, 146, 255, 0.55);
+  animation: chatRingPulseOuter 2.2s ease-out infinite;
 }
 
 .chatbot-toggle:hover,
 .chatbot-toggle:focus-visible {
   transform: translateY(-2px);
   box-shadow: 0 20px 46px rgba(15, 41, 88, 0.3);
+}
+
+.chatbot-scroll-hint {
+  position: absolute;
+  right: 78px;
+  bottom: 12px;
+  background: #123069;
+  color: #fff;
+  font-size: 0.82rem;
+  font-weight: 600;
+  padding: 7px 11px;
+  border-radius: 999px;
+  box-shadow: 0 10px 20px rgba(18, 48, 105, 0.25);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translateY(4px);
+  pointer-events: none;
+  transition: opacity 0.22s ease, transform 0.22s ease;
+}
+
+.chatbot-scroll-hint.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.chatbot-scroll-hint::after {
+  content: "";
+  position: absolute;
+  right: -5px;
+  top: 50%;
+  width: 10px;
+  height: 10px;
+  background: #123069;
+  transform: translateY(-50%) rotate(45deg);
 }
 
 .chatbot-window {
@@ -229,6 +283,45 @@
   40% { transform: scale(1); opacity: 1; }
 }
 
+@keyframes chatRingPulse {
+  0% {
+    transform: scale(0.82);
+    opacity: 0.95;
+  }
+  75% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.24);
+    opacity: 0;
+  }
+}
+
+@keyframes chatRingPulseOuter {
+  0% {
+    transform: scale(0.88);
+    opacity: 0.72;
+  }
+  80% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+}
+
+@keyframes chatButtonGlow {
+  0%, 100% {
+    box-shadow: 0 0 0 8px rgba(11, 99, 246, 0.2), 0 18px 44px rgba(15, 41, 88, 0.34);
+  }
+  50% {
+    box-shadow: 0 0 0 14px rgba(11, 99, 246, 0.28), 0 24px 52px rgba(15, 41, 88, 0.42);
+  }
+}
+
 @media (max-width: 640px) {
   .chatbot-widget { right: 8px; bottom: 8px; }
   .chatbot-window {
@@ -239,5 +332,10 @@
   .chatbot-toggle {
     width: 58px;
     height: 58px;
+  }
+  .chatbot-scroll-hint {
+    right: 70px;
+    bottom: 10px;
+    font-size: 0.78rem;
   }
 }

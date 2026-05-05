@@ -5,6 +5,8 @@ export class ChatUI {
     this.onRestart = onRestart;
     this.onToggle = onToggle;
     this.typingNode = null;
+    this.lastScrollY = window.scrollY || 0;
+    this.chatHintInterval = null;
     this.render();
     this.bindEvents();
   }
@@ -15,6 +17,7 @@ export class ChatUI {
     wrapper.id = "chatbotWidget";
 
     wrapper.innerHTML = `
+      <div class="chatbot-scroll-hint" id="chatbotScrollHint" aria-hidden="true">Chat with us</div>
       <button class="chatbot-toggle" id="chatbotToggle" aria-label="Open chat assistant" aria-expanded="false">
         <svg width="26" height="26" viewBox="0 0 24 24" fill="none" aria-hidden="true">
           <path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v7A2.5 2.5 0 0 1 17.5 15H9l-4.2 3.4A.5.5 0 0 1 4 18V5.5z" stroke="currentColor" stroke-width="1.5" fill="rgba(255,255,255,.2)"/>
@@ -56,7 +59,8 @@ export class ChatUI {
       send: wrapper.querySelector("#chatbotSend"),
       hint: wrapper.querySelector("#chatbotHint"),
       error: wrapper.querySelector("#chatbotError"),
-      step: wrapper.querySelector("#chatbotStep")
+      step: wrapper.querySelector("#chatbotStep"),
+      scrollHint: wrapper.querySelector("#chatbotScrollHint")
     };
   }
 
@@ -72,6 +76,8 @@ export class ChatUI {
         this.submitInput();
       }
     });
+
+    window.addEventListener("scroll", () => this.handleScroll(), { passive: true });
   }
 
   toggleChat(forceState) {
@@ -81,9 +87,42 @@ export class ChatUI {
 
     if (nextOpen) {
       this.els.input.focus();
+      this.stopScrollHintLoop();
+      this.hideScrollHint();
     }
 
     this.onToggle(nextOpen);
+  }
+
+  handleScroll() {
+    const currentY = window.scrollY || 0;
+    const scrollingDown = currentY > this.lastScrollY;
+    this.lastScrollY = currentY;
+
+    if (!scrollingDown || this.els.wrapper.classList.contains("open")) return;
+    this.startScrollHintLoop();
+  }
+
+  startScrollHintLoop() {
+    if (this.chatHintInterval) return;
+    this.showScrollHint();
+    this.chatHintInterval = window.setInterval(() => {
+      this.els.scrollHint.classList.toggle("visible");
+    }, 2000);
+  }
+
+  stopScrollHintLoop() {
+    if (!this.chatHintInterval) return;
+    window.clearInterval(this.chatHintInterval);
+    this.chatHintInterval = null;
+  }
+
+  showScrollHint() {
+    this.els.scrollHint.classList.add("visible");
+  }
+
+  hideScrollHint() {
+    this.els.scrollHint.classList.remove("visible");
   }
 
   submitInput() {
